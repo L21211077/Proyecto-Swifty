@@ -52,6 +52,52 @@ Las listas aceptan `limit` (1–100, predeterminado 20) y `offset` (predetermina
 
 La autenticación de la API utiliza la sesión PHP de la aplicación; no es una API de tokens para clientes externos. No se habilita CORS. Las peticiones de escritura deben conservar la cookie y enviar el token CSRF recibido para esa sesión. Las sesiones vencen tras 30 minutos de inactividad y los cuerpos JSON están limitados a 1 MiB.
 
+## Demo de cambios incompletos MariaDB/MongoDB
+
+[`api/multibase_demo.php`](./api/multibase_demo.php) usa `swift_invoice_db` por defecto y, en la acción `update`, actualiza el teléfono del usuario `8` a `6649998877`. Si MongoDB está desconectado, la escritura falla o el snapshot no contiene ese usuario, guarda una fila en `audit_log` con `modified_by = 'PENDIENTE_SNAPSHOT_MONGO'`. La URI de Atlas debe configurarse como `MONGODB_URI` (o `MONGO_URI`); no hay credenciales de MongoDB predeterminadas en el código. Para MariaDB usa `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` (también admite `DB_PASS` por compatibilidad).
+
+Para probar el fallo sin cortar la conexión real de Atlas, configura en el `.env` local:
+
+```dotenv
+APP_ENV=development
+MULTIBASE_DEMO_ALLOW_FAILURE_SIMULATION=true
+MULTIBASE_DEMO_TEST_TOKEN=un-token-local-largo-y-aleatorio
+```
+
+La simulación solo está disponible en `development`, requiere el token en el encabezado `X-Demo-Test-Token` y no escribe en MongoDB. No habilites esta opción en producción. Consulta primero un ID existente con el cliente MariaDB:
+
+```powershell
+& "C:\xampp\mysql\bin\mysql.exe" --host=127.0.0.1 --user=root --database=swift_invoice_db --execute="SELECT id FROM users ORDER BY id;"
+```
+
+Con Apache/XAMPP iniciado, envía el ID y un teléfono de prueba desde PowerShell:
+
+```powershell
+$token = Read-Host "Token local de prueba"
+$userId = 8
+Invoke-RestMethod -Method Post `
+  -Uri "http://localhost/swift_invoice/api/multibase_demo.php?action=update" `
+  -Headers @{ "X-Demo-Test-Token" = $token } `
+  -Body @{ simulate_mongo_failure = "1"; user_id = "$userId"; phone = "6641234567" }
+```
+
+Comprueba el registro en MariaDB:
+
+```powershell
+& "C:\xampp\mysql\bin\mysql.exe" --host=127.0.0.1 --user=root --database=swift_invoice_db --execute="SELECT id_audit, table_name, action_type, record_id, modified_by, modification_date FROM audit_log WHERE modified_by = 'PENDIENTE_SNAPSHOT_MONGO' ORDER BY id_audit DESC LIMIT 10;"
+```
+
+Si MariaDB requiere contraseña, añade `--password` para que el cliente la solicite. La acción normal sin simulación conserva el usuario `8`; en la simulación, usa un `user_id` existente y un teléfono de prueba.
+
+Cuando Atlas vuelva a estar disponible, regenera el snapshot desde MariaDB y consulta el reporte integrado:
+
+```powershell
+php scripts\create_mongodb_snapshot.php
+Invoke-RestMethod -Uri "http://localhost/swift_invoice/api/multibase_demo.php?action=report" | ConvertTo-Json -Depth 10
+```
+
+Si el teléfono coincide, el reporte muestra `SINCRONIZADO`. El registro pendiente de `audit_log` es histórico y no se marca automáticamente como resuelto.
+
 ## Respaldos completos en MongoDB Atlas
 
 La conexión reutilizable [`getMongoDatabase`](./config/mongodb.php) usa la librería oficial `mongodb/mongodb`. La base de datos de Atlas predeterminada es `swift_invoice` y puede cambiarse con `MONGODB_DATABASE`. Para respaldar la base MySQL completa, el script CLI [`create_mongodb_backup.php`](./scripts/create_mongodb_backup.php) ejecuta `mysqldump` incluyendo estructura, datos, rutinas, triggers y eventos, y almacena el archivo `.sql` en MongoDB GridFS (`database_backups`, configurable con `MONGODB_BACKUP_BUCKET`). GridFS permite guardar respaldos mayores que el límite de 16 MB de un documento BSON. Es un respaldo manual puntual, no una réplica ni espejo en tiempo real: los cambios realizados después del respaldo no se reflejan en Atlas hasta la siguiente ejecución. El snapshot anterior de solo usuarios sigue disponible por separado en [`create_mongodb_snapshot.php`](./scripts/create_mongodb_snapshot.php); no lo uses como respaldo completo.
