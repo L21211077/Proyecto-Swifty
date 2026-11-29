@@ -17,5 +17,6 @@
 
     <!-- Bootstrap CSS desde CDN (útil para componentes y grid responsivo) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/swift_invoice/assets/css/ui-tuning.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/ui-tuning.css'); ?>">
 </head>
 <body>

@@ -25,7 +25,7 @@ DELIMITER $$
 --
 -- Procedimientos
 --
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_buscar_facturas` (IN `tipoBusqueda` VARCHAR(20), IN `valorBusqueda` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `sp_buscar_facturas` (IN `tipoBusqueda` VARCHAR(20), IN `valorBusqueda` VARCHAR(100))   BEGIN
 
     SELECT 
         i.id, 

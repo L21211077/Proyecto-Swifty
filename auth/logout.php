@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cerrar sesión - Swift Invoice</title>
     <link rel="stylesheet" href="../assets/css/auth.css">
+    <link rel="stylesheet" href="../assets/css/ui-tuning.css">
 </head>
 <body>
     <main class="auth-container logout-confirmation">
