@@ -120,6 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Swift Invoice - Registro</title>
     <link rel="stylesheet" href="../assets/css/auth.css">
+    <link rel="stylesheet" href="../assets/css/ui-tuning.css">
 </head>
 <body class="auth-register-page">
     <main class="auth-container register-container">
