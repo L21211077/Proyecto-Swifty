@@ -1,100 +1,226 @@
 # Swift Invoice
 
-**Swift Invoice** es una aplicación web para la gestión integral de ventas y facturación, enfocada en la administración eficiente y digital de clientes (personas y empresas), productos y comprobantes fiscales.  
-Funciona en cualquier servidor local o web con PHP y utiliza MySQL para el almacenamiento seguro de la información.
+**Swift Invoice** es una aplicación web para administrar clientes, empresas, productos, ventas, facturación y comprobantes fiscales. Está diseñada para ejecutarse en entornos locales o servidores web con PHP y utiliza MariaDB/MySQL como base de datos principal.
 
----
+El proyecto combina una interfaz web administrativa, una API REST protegida por sesiones y operaciones de respaldo mediante MongoDB Atlas.
 
-## 🧩 **Características**
+## Características
 
-- Administración de clientes: personas físicas y empresas, con información fiscal.
-- Registro y edición de ventas, asignando cliente y productos.
-- Generación de facturas o comprobantes en PDF con diseño profesional.
-- Control y configuración de impuestos por producto o venta.
-- Catálogo de productos y servicios con precios y descripciones.
-- Historial y búsqueda de ventas, clientes y productos.
-- Reportes básicos para consulta y análisis.
-- Enfoque **paperless**: reduce uso de papel y facilita la digitalización de procesos.
-- Estructura modular, fácil de mantener y expandir.
-- Compatible con cualquier entorno PHP/MySQL (XAMPP, WAMP, servidores en la nube).
+- Gestión de clientes y empresas.
+- Catálogo de productos y precios.
+- Registro y consulta de ventas.
+- Generación de facturas y comprobantes en PDF.
+- Configuración de tipos de negocio y regímenes fiscales.
+- Historial y búsqueda de ventas, clientes y facturas.
+- API REST para autenticación y operaciones principales.
+- Registro de auditoría con disparadores de MariaDB/MySQL.
+- Personalización visual de tamaño, acento y modo nocturno.
+- Interfaz adaptable para equipos de escritorio y dispositivos móviles.
+- Exportación y respaldo de información en formatos compatibles con Excel y PDF.
 
----
+## Tecnologías
 
-## ⚙️ **Requisitos**
+### Backend
 
 - PHP 7.4 o superior
-- MySQL o MariaDB
-- Servidor web (Apache, Nginx, etc.)
+- MariaDB / MySQL
+- PDO
+- Sesiones PHP
+- MongoDB Atlas y MongoDB PHP Library
 
----
+### Frontend
 
-## 🚀 **Instalación**
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- DataTables
+- SweetAlert2
 
-1. Clona el repositorio o descarga el proyecto.
-2. Crea una base de datos MySQL. Para desarrollo local, la conexión usa por defecto `localhost:3306`, la base `swift_invoice_db` y el usuario `root` sin contraseña.
-3. Importa `script.sql`; contiene el esquema y los catálogos, no cuentas ni transacciones de ejemplo.
-4. Accede desde tu navegador a la ruta donde instalaste Swift Invoice.
-5. ¡Listo! Comienza a administrar tus ventas y clientes de manera digital.
+### Generación de documentos
+
+- mPDF
+- Dompdf
+- FPDF
+- PhpSpreadsheet
+- Endroid QR Code
+
+Las dependencias PHP se gestionan con Composer y pueden consultarse en `composer.json`.
+
+## Requisitos
+
+- PHP 7.4 o superior.
+- MariaDB o MySQL.
+- Apache con `mod_rewrite` habilitado para la API REST.
+- Extensión PDO MySQL.
+- Extensión MongoDB, opcional para respaldos y integraciones con MongoDB Atlas.
+- Composer.
+- `mysqldump`, opcional para respaldos completos.
+
+Para desarrollo local en Windows se recomienda XAMPP.
+
+## Instalación local con XAMPP
+
+1. Instala XAMPP y asegúrate de que Apache y MySQL estén activos.
+2. Clona o copia el proyecto dentro de la carpeta pública de Apache:
+
+```text
+C:\xampp\htdocs\Proyecto-Swifty
+```
+
+3. Abre una terminal en la raíz del proyecto e instala las dependencias:
+
+```bash
+composer install
+```
+
+4. Crea la base de datos `swift_invoice_db` desde phpMyAdmin.
+5. Importa el archivo `script.sql` en esa base de datos.
+6. Inicia Apache y visita:
+
+```text
+http://localhost/Proyecto-Swifty
+```
+
+Si el proyecto está en otra ruta o carpeta, sustituye `Proyecto-Swifty` por el nombre utilizado en la publicación.
+
+## Configuración
+
+La aplicación puede conectarse a MariaDB/MySQL mediante variables de entorno. Si no se proporcionan, usa los valores de desarrollo:
+
+| Variable | Valor predeterminado |
+|---|---|
+| `APP_ENV` | `development` |
+| `DB_HOST` | `localhost` |
+| `DB_PORT` | `3306` |
+| `DB_NAME` | `swift_invoice_db` |
+| `DB_USER` | `root` |
+| `DB_PASSWORD` | Vacía |
+
+Ejemplo para Apache o el entorno del sistema:
+
+```text
+APP_ENV=development
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=swift_invoice_db
+DB_USER=usuario_mysql
+DB_PASSWORD=contraseña_mysql
+```
+
+En producción no se permiten las credenciales locales predeterminadas. Debes configurar `DB_USER` y `DB_PASSWORD` explícitamente.
+
+El proyecto puede leer un archivo `.env` en la raíz para las variables opcionales de MongoDB:
+
+```text
+MONGODB_URI=mongodb+srv://USUARIO:CONTRASEÑA@CLUSTER.mongodb.net/
+MONGODB_DATABASE=swift_invoice
+MONGODB_COLLECTION=user_snapshots
+MONGODB_BACKUP_BUCKET=database_backups
+MYSQLDUMP_BIN=C:\xampp\mysql\bin\mysqldump.exe
+```
+
+No debes publicar el archivo `.env` ni compartir cadenas de conexión que contengan credenciales.
+
+## Ejecución
+
+Con XAMPP, ejecuta:
+
+1. Apache.
+2. MySQL/MariaDB.
+3. Abre `http://localhost/Proyecto-Swifty`.
+
+También puede iniciarse temporalmente desde la raíz del proyecto:
+
+```bash
+php -S localhost:8000
+```
+
+Después visita `http://localhost:8000`. Esta opción sirve principalmente para pruebas locales y puede requerir configurar manualmente el enrutamiento de Apache para reproducciones completas.
 
 ## API REST
 
-La especificación OpenAPI está en [`openapi.yaml`](./openapi.yaml). En el XAMPP local con el proyecto en `htdocs\Proyecto-Swifty` y `mod_rewrite` activo, la API se sirve bajo `/Proyecto-Swifty/api/v1`; sustituye `Proyecto-Swifty` por el nombre/ruta pública usada al desplegar:
+La especificación OpenAPI está disponible en [`openapi.yaml`](./openapi.yaml).
 
-- `GET /auth/csrf` entrega un token CSRF y establece la cookie de sesión.
-- `POST /auth/login` inicia sesión; envía JSON y el token en `X-CSRF-Token`.
-- `POST /auth/logout` cierra la sesión; requiere cookie y token CSRF.
-- `/clients`, `/companies` y `/products` tienen operaciones de lectura y CRUD protegidas por sesión; las mutaciones requieren CSRF.
-- `/sales` permite listar, consultar, crear y eliminar ventas. Los precios se obtienen del catálogo del servidor.
-- `/invoices` permite listar y consultar facturas.
-- `/catalogs/business-types` y `/catalogs/tax-regimes` exponen catálogos de solo lectura.
+Con el proyecto en `/Proyecto-Swifty` y `mod_rewrite` activo, la API se sirve en:
 
-Las listas aceptan `limit` (1–100, predeterminado 20) y `offset` (predeterminado 0). La paginación se informa en `X-Total-Count`, `X-Limit` y `X-Offset`. Los errores usan una respuesta JSON común y códigos HTTP específicos.
-
-La autenticación de la API utiliza la sesión PHP de la aplicación; no es una API de tokens para clientes externos. No se habilita CORS. Las peticiones de escritura deben conservar la cookie y enviar el token CSRF recibido para esa sesión. Las sesiones vencen tras 30 minutos de inactividad y los cuerpos JSON están limitados a 1 MiB.
-
-## Respaldos completos en MongoDB Atlas
-
-La conexión reutilizable [`getMongoDatabase`](./config/mongodb.php) usa la librería oficial `mongodb/mongodb`. La base de datos de Atlas predeterminada es `swift_invoice` y puede cambiarse con `MONGODB_DATABASE`. Para respaldar la base MySQL completa, el script CLI [`create_mongodb_backup.php`](./scripts/create_mongodb_backup.php) ejecuta `mysqldump` incluyendo estructura, datos, rutinas, triggers y eventos, y almacena el archivo `.sql` en MongoDB GridFS (`database_backups`, configurable con `MONGODB_BACKUP_BUCKET`). GridFS permite guardar respaldos mayores que el límite de 16 MB de un documento BSON. Es un respaldo manual puntual, no una réplica ni espejo en tiempo real: los cambios realizados después del respaldo no se reflejan en Atlas hasta la siguiente ejecución. El snapshot anterior de solo usuarios sigue disponible por separado en [`create_mongodb_snapshot.php`](./scripts/create_mongodb_snapshot.php); no lo uses como respaldo completo.
-
-Habilita la extensión PHP `mongodb` compatible con tu versión de PHP e instala `mysqldump` (XAMPP incluye `C:\xampp\mysql\bin\mysqldump.exe`; el script lo detecta automáticamente en la instalación estándar). Configura las variables de MongoDB en el entorno de PHP o en el archivo `.env` de la raíz, y las variables de MySQL en el entorno del proceso PHP:
-
-- `MONGODB_URI`: cadena de conexión de Atlas, incluyendo usuario y contraseña.
-- `MONGODB_DATABASE`: base de datos de destino (opcional; predeterminada `swift_invoice`).
-- `MONGODB_BACKUP_BUCKET`: bucket GridFS de respaldos (opcional; predeterminado `database_backups`).
-- `MYSQLDUMP_BIN`: ruta al ejecutable `mysqldump` si no está en `PATH` (por ejemplo, `C:\xampp\mysql\bin\mysqldump.exe` en XAMPP).
-- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`: configuración de la base MySQL que se respaldará.
-
-La conexión MySQL usa `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`; en desarrollo, si no se configuran, usa `localhost:3306`, `swift_invoice_db`, usuario `root` y contraseña vacía. Ejecuta el respaldo manual desde la raíz del proyecto:
-
-```sh
-php scripts/create_mongodb_backup.php
+```text
+/Proyecto-Swifty/api/v1
 ```
 
-Cada ejecución agrega un respaldo nuevo e imprime su ID de GridFS. Descárgalo sustituyendo `<ID>` por ese identificador:
+Principales recursos:
 
-```sh
-php scripts/download_mongodb_backup.php <ID> respaldo.sql
+- `POST /auth/login` y `POST /auth/logout`
+- `GET /auth/csrf`
+- `/clients`
+- `/companies`
+- `/products`
+- `/sales`
+- `/invoices`
+- `/catalogs/business-types`
+- `/catalogs/tax-regimes`
+
+## Personalización visual
+
+La interfaz permite ajustar desde la configuración global:
+
+- Tamaño compacto, normal o grande.
+- Acento azul o negro.
+- Modo nocturno.
+
+Las preferencias se guardan en el navegador. Los estilos se encuentran principalmente en `assets/css/` y los scripts generales en `assets/js/`.
+
+## Estructura del proyecto
+
+```text
+auth/                  Inicio de sesión, registro y privacidad
+api/                   API REST y demostraciones multifuente
+assets/css/            Hojas de estilo
+assets/js/             JavaScript del frontend
+config/                Conexiones y configuración general
+database/migrations/   Migraciones adicionales
+includes/              Cabecera y pie compartidos
+modules/               Clientes, empresas, ventas y facturas
+scripts/               Respaldos y utilidades CLI
+script.sql             Esquema principal y disparadores
+openapi.yaml           Documentación de la API
+vendor/                Dependencias instaladas por Composer
 ```
 
-Para restaurarlo, usa una instancia MySQL/MariaDB de recuperación y el cliente de la misma instalación (por ejemplo, en `cmd.exe`):
+## Consideraciones de seguridad
 
-```cmd
-C:\xampp\mysql\bin\mysql.exe --user=USUARIO --password < respaldo.sql
-```
+- Publica la aplicación únicamente por HTTPS.
+- Usa cuentas MySQL dedicadas con permisos mínimos.
+- Protege `.env`, respaldos y cadenas de conexión.
+- Mantén PHP, Composer, Apache y las dependencias actualizadas.
+- Los registros de auditoría deben estar sujetos a una política de conservación.
+- Las sesiones duran 30 minutos de inactividad.
+- El sistema actual comparte los mismos permisos entre usuarios autenticados; todavía no implementa autorización por roles.
+- El repositorio no debe contener contraseñas reales, datos fiscales ni información personal.
+- Después de cambiar o exponer credenciales, revócalas y reemplázalas.
 
-El dump contiene la estructura, datos y rutinas de esa base; no incluye usuarios/permisos globales del servidor MySQL. Protege los permisos de Atlas: los respaldos contienen todos los datos, incluidas credenciales y hashes almacenados en MySQL. No publiques el `.env` ni la URI/contraseñas. El script usa un archivo temporal de credenciales para `mysqldump` y lo elimina al terminar. Ejecuta periódicamente el comando según la frecuencia de respaldo que necesites; no se configura ni ejecuta automáticamente.
+## Limitaciones conocidas
 
-## Configuración de producción y seguridad
+- La aplicación no incluye un sistema de roles ni permisos por función.
+- MongoDB funciona principalmente como respaldo o integración demostrativa, no como espejo en tiempo real de MySQL.
+- El proyecto utiliza rutas configuradas para Apache/XAMPP y puede requerir ajustes al desplegarse en otra estructura.
+- Los respaldos manuales no sustituyen una política automática de respaldos del servidor.
+- La auditoría de aplicación no reemplaza los registros y controles de auditoría del motor de base de datos.
 
-- Configura `APP_ENV=production`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en el entorno de Apache/PHP. En producción, la aplicación no acepta las credenciales locales predeterminadas.
-- Usa un usuario MySQL dedicado con los permisos mínimos necesarios; no uses `root`.
-- Publica el sitio solo por HTTPS. Configura PHP para `display_errors=Off` y `log_errors=On`, y protege los archivos de log.
-- Las cookies de sesión usan `HttpOnly` y `SameSite=Lax`; se marcan `Secure` y se envía HSTS cuando PHP detecta una conexión HTTPS.
-- El registro público se desactiva por defecto cuando `APP_ENV=production`. Para crear la primera cuenta, habilita `ALLOW_REGISTRATION=true` solo durante una ventana controlada y vuelve a desactivarlo al terminar.
-- El formulario de registro está en [`auth/register.php`](./auth/register.php) y solicita correo electrónico, contraseña, confirmación de contraseña y aceptación explícita del aviso. Valida el formato y la disponibilidad del correo, exige una contraseña de al menos 8 caracteres con mayúsculas, minúsculas, números y símbolos, y muestra un indicador de fuerza (débil, media o segura). La contraseña permanece oculta mientras se escribe. La casilla de privacidad está desmarcada por defecto y es obligatoria; enlaza al [`Aviso de Privacidad`](./auth/privacy.php), que se abre en otra pestaña. Configura `PRIVACY_CONTROLLER_NAME` y `PRIVACY_CONTACT_EMAIL` con la identidad y el contacto reales de quien administra cada instalación. Las obligaciones y los plazos de conservación deben ajustarse a la jurisdicción aplicable.
-- El límite de intentos de inicio de sesión usa la tabla `auth_login_attempts`. En instalaciones existentes ejecuta una vez [`20261104_auth_login_attempts.sql`](./database/migrations/20261104_auth_login_attempts.sql); las instalaciones nuevas la crean al importar `script.sql`.
-- Los archivos `.htaccess` protegen rutas y archivos en Apache. Si se usa Nginx u otro servidor, aplica reglas equivalentes y habilita el enrutamiento de `/api/v1`.
-- Los usuarios autenticados comparten los mismos permisos; el esquema actual no implementa roles. Antes de ofrecer acceso a varios perfiles, agrega autorización por rol y propiedad de datos.
-- El volcado ya no incluye registros de usuarios, clientes o transacciones, pero borrar esos registros del archivo actual no los elimina de commits anteriores. Si el repositorio estuvo compartido, limpia el historial de forma coordinada y gestiona las credenciales/datos expuestos.
+## Contribución
 
-Estas medidas reducen riesgos comunes, pero no permiten garantizar que una aplicación sea “inhackeable”. Mantén PHP, dependencias y servidor actualizados, y realiza pruebas de seguridad antes de publicar el sistema.
+1. Crea una rama desde la rama principal.
+2. Realiza cambios pequeños y enfocados.
+3. Verifica PHP con `php -l` en los archivos modificados.
+4. Comprueba que la interfaz funcione en escritorio y móvil.
+5. Abre un Pull Request con un resumen claro y evidencia visual cuando aplique.
+
+## Equipo de trabajo
+
+- Chávez Vega Manuel Isbac Mahalaleel
+- Vazquez Lopez Martin Antonio
+- Andrade Mireles Zeus Roberto
+- Dominguez Navarro Axel Antonio
+- Garcia Lopez Daniel Enrique
+- Larios Gonzalez Cristian Omar
+
