@@ -364,6 +364,7 @@ CREATE TABLE `invoices` (
   `id` int(11) NOT NULL,
   `sale_id` int(11) NOT NULL,
   `invoice_number` varchar(20) NOT NULL,
+  `simulation_chain` varchar(255) NOT NULL,
   `invoice_date` date NOT NULL,
   `pdf_path` varchar(255) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
@@ -409,7 +410,8 @@ CREATE TABLE `sales` (
   `tax_amount` decimal(10,2) NOT NULL,
   `total` decimal(10,2) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `client_type` enum('person','company') NOT NULL DEFAULT 'person'
+  `client_type` enum('person','company') NOT NULL DEFAULT 'person',
+  `payment_method` enum('cash','digital_transfer') NOT NULL DEFAULT 'cash'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

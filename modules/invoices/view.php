@@ -1,6 +1,7 @@
 <?php
 require_once '../../config/setup.php';
 requireAuth();
+require_once __DIR__ . '/simulation.php';
 
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     redirect('/swift_invoice/modules/invoices/');
@@ -14,7 +15,7 @@ $conn = $db->connect();
 
 // 1. Obtener la factura con su venta asociada
 $stmt = $conn->prepare("
-    SELECT i.*, s.sale_date, s.subtotal, s.tax_percentage, s.tax_amount, s.total,
+    SELECT i.*, s.sale_date, s.subtotal, s.tax_percentage, s.tax_amount, s.total, s.payment_method,
            s.client_type, s.client_id,
            co.business_name AS company_name, co.rfc AS company_rfc, co.fiscal_address AS company_address, co.logo_path
     FROM invoices i
@@ -34,12 +35,25 @@ $invoice = $stmt->fetch(PDO::FETCH_ASSOC);
 // 2. Obtener el cliente o empresa receptor
 $receptor = [];
 if ($invoice['client_type'] === 'person') {
-    $stmt = $conn->prepare("SELECT CONCAT(last_name, ' ', first_name) AS name, rfc, address FROM clients WHERE id = :id");
+    $stmt = $conn->prepare("
+        SELECT CONCAT_WS(' ', c.last_name, c.first_name, c.mother_last_name) AS name,
+               c.rfc, c.address, tr.name AS tax_regime_name
+        FROM clients c
+        LEFT JOIN tax_regimes tr ON tr.id = c.tax_regime_id
+        WHERE c.id = :id
+    ");
     $stmt->bindParam(':id', $invoice['client_id']);
     $stmt->execute();
     $receptor = $stmt->fetch(PDO::FETCH_ASSOC);
 } elseif ($invoice['client_type'] === 'company') {
-    $stmt = $conn->prepare("SELECT business_name AS name, rfc, fiscal_address AS address FROM companies WHERE id = :id");
+    $stmt = $conn->prepare("
+        SELECT CONCAT_WS(' ', c.business_name, bt.name) AS name,
+               c.rfc, c.fiscal_address AS address, tr.name AS tax_regime_name
+        FROM companies c
+        LEFT JOIN business_types bt ON bt.id = c.business_type_id
+        LEFT JOIN tax_regimes tr ON tr.id = c.tax_regime_id
+        WHERE c.id = :id
+    ");
     $stmt->bindParam(':id', $invoice['client_id']);
     $stmt->execute();
     $receptor = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -55,6 +69,9 @@ $stmt = $conn->prepare("
 $stmt->bindParam(':sale_id', $invoice['sale_id']);
 $stmt->execute();
 $sale_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$simulationQrData = base64_encode(
+    generateInvoiceSimulationQrPng($invoice['invoice_number'], $invoice['simulation_chain'])
+);
 ?>
 
 <div class="card">
@@ -87,7 +104,9 @@ $sale_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-md-6">
                     <h4>Receptor</h4>
                     <p><strong><?= htmlspecialchars($receptor['name'] ?? ''); ?></strong></p>
+                    <p><strong>Tipo de persona:</strong> <?= $invoice['client_type'] === 'company' ? 'Persona moral' : 'Persona física'; ?></p>
                     <p><strong>RFC:</strong> <?= htmlspecialchars($receptor['rfc'] ?? 'N/A'); ?></p>
+                    <p><strong>Régimen fiscal:</strong> <?= htmlspecialchars($receptor['tax_regime_name'] ?? 'No registrado'); ?></p>
                     <p><?= nl2br(htmlspecialchars($receptor['address'] ?? 'N/A')); ?></p>
                 </div>
             </div>
@@ -131,19 +150,31 @@ $sale_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </tfoot>
                 </table>
             </div>
-            <!-- Notas y sello -->
+            <!-- Notas y datos de prueba -->
             <div class="mt-4 row">
                 <div class="col-md-8">
                     <h5>Notas</h5>
                     <p>Esta factura es una simulación. No válida para efectos fiscales.</p>
+                    <p>Método de pago: <?= $invoice['payment_method'] === 'digital_transfer' ? 'Transferencia digital' : 'Efectivo'; ?></p>
                     <p>Forma de pago: Pago en una sola exhibición</p>
                 </div>
                 <div class="col-md-4">
-                    <div class="border rounded text-center p-3">
-                        <p>Sello digital simulado</p>
-                        <small>(Aquí podría ir un QR o sello real en implementación)</small>
+                    <div class="border rounded text-center p-3 bg-light">
+                        <h6>QR de prueba</h6>
+                        <img
+                            src="data:image/png;base64,<?= htmlspecialchars($simulationQrData, ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="QR ficticio de demostración, sin validez fiscal"
+                            width="150"
+                            height="150"
+                        >
+                        <small class="d-block text-warning mt-2">Simulación; no valida ante el SAT.</small>
                     </div>
                 </div>
+            </div>
+            <div class="border rounded bg-light p-3 mt-3">
+                <h6>Cadena digital simulada</h6>
+                <code class="text-break"><?= htmlspecialchars($invoice['simulation_chain'], ENT_QUOTES, 'UTF-8'); ?></code>
+                <small class="d-block text-muted mt-2">Dato aleatorio de demostración. No se usó CSD ni e.firma.</small>
             </div>
         </div>
     </div>

@@ -18,8 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         is_numeric($data['price'] ?? null) && (float) $data['price'] >= 0 &&
         filter_var($data['quantity'] ?? null, FILTER_VALIDATE_INT) &&
         (int) $data['quantity'] > 0 &&
-        is_numeric($data['tax_rate'] ?? null) && (float) $data['tax_rate'] >= 0 &&
-        (float) $data['tax_rate'] <= 100) {
+        is_numeric($data['tax_rate'] ?? null) &&
+        in_array((float) $data['tax_rate'], [0.0, 8.0, 16.0], true)) {
         if (!isset($_SESSION['sale_products'])) {
             $_SESSION['sale_products'] = [];
         }

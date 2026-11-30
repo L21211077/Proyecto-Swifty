@@ -1,6 +1,7 @@
 <?php
 require_once '../../config/setup.php';
 requireAuth();
+require_once __DIR__ . '/simulation.php';
 
 $db = new Database();
 $conn = $db->connect();
@@ -39,14 +40,16 @@ if ($invoice) {
 $stmt = $conn->query("SELECT MAX(id) AS max_id FROM invoices");
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 $next_id = ($row && $row['max_id']) ? ($row['max_id'] + 1) : 1;
-$invoice_number = 'F001-' . str_pad($next_id, 4, '0', STR_PAD_LEFT);
+$folioPrefix = $sale['client_type'] === 'company' ? 'M' : 'F';
+$invoice_number = $folioPrefix . '001-' . str_pad($next_id, 4, '0', STR_PAD_LEFT);
+$simulation_chain = createInvoiceSimulationChain($invoice_number);
 
 // 4. Inserta la factura (ajusta campos si cambias la tabla)
 $stmt = $conn->prepare("
-    INSERT INTO invoices (sale_id, invoice_number, invoice_date, created_at)
-    VALUES (?, ?, CURDATE(), NOW())
+    INSERT INTO invoices (sale_id, invoice_number, simulation_chain, invoice_date, created_at)
+    VALUES (?, ?, ?, CURDATE(), NOW())
 ");
-$stmt->execute([$sale_id, $invoice_number]);
+$stmt->execute([$sale_id, $invoice_number, $simulation_chain]);
 
 $_SESSION['sales_success_message'] = 'Factura generada correctamente.';
 

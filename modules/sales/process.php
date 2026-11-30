@@ -24,9 +24,11 @@ try {
     $clientId = filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT);
     $clientType = $_POST['client_type'] ?? '';
     $saleDate = $_POST['sale_date'] ?? '';
+    $paymentMethod = $_POST['payment_method'] ?? '';
     $products = $_POST['products'] ?? null;
 
     if (!$clientId || !in_array($clientType, ['person', 'company'], true) ||
+        !in_array($paymentMethod, ['cash', 'digital_transfer'], true) ||
         !is_string($saleDate) || !is_array($products) ||
         count($products) < 1 || count($products) > 100) {
         throw new InvalidArgumentException('Datos de venta inválidos.');
@@ -61,8 +63,8 @@ try {
         $quantity = filter_var($product['quantity'] ?? null, FILTER_VALIDATE_INT);
         $taxRate = $product['tax_rate'] ?? 0;
         if (!$productId || !$quantity || $quantity > 100000 ||
-            !is_numeric($taxRate) || (float) $taxRate < 0 || (float) $taxRate > 100) {
-            throw new InvalidArgumentException('Hay cantidades o impuestos inválidos.');
+            !is_numeric($taxRate) || !in_array((float) $taxRate, [0.0, 8.0, 16.0], true)) {
+            throw new InvalidArgumentException('Hay cantidades inválidas o el IVA no es válido.');
         }
 
         $productQuery->execute([':id' => $productId]);
@@ -106,6 +108,7 @@ try {
         $update = $conn->prepare(
             'UPDATE sales
              SET client_id = :client_id, client_type = :client_type, sale_date = :sale_date,
+                 payment_method = :payment_method,
                  subtotal = :subtotal, tax_percentage = :tax_percentage,
                  tax_amount = :tax_amount, total = :total
              WHERE id = :sale_id'
@@ -114,6 +117,7 @@ try {
             ':client_id' => $clientId,
             ':client_type' => $clientType,
             ':sale_date' => $saleDate,
+            ':payment_method' => $paymentMethod,
             ':subtotal' => $subtotal,
             ':tax_percentage' => $taxPercentage,
             ':tax_amount' => $taxAmount,
@@ -132,14 +136,15 @@ try {
     } else {
         $insert = $conn->prepare(
             'INSERT INTO sales
-                (client_id, client_type, sale_date, subtotal, tax_percentage, tax_amount, total)
+                (client_id, client_type, sale_date, payment_method, subtotal, tax_percentage, tax_amount, total)
              VALUES
-                (:client_id, :client_type, :sale_date, :subtotal, :tax_percentage, :tax_amount, :total)'
+                (:client_id, :client_type, :sale_date, :payment_method, :subtotal, :tax_percentage, :tax_amount, :total)'
         );
         $insert->execute([
             ':client_id' => $clientId,
             ':client_type' => $clientType,
             ':sale_date' => $saleDate,
+            ':payment_method' => $paymentMethod,
             ':subtotal' => $subtotal,
             ':tax_percentage' => $taxPercentage,
             ':tax_amount' => $taxAmount,

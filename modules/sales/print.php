@@ -21,21 +21,27 @@ $stmt = $conn->prepare("
 SELECT 
     s.*,
 
-    CONCAT(
-        c.first_name, ' ',
-        c.last_name, ' ',
-        c.mother_last_name
-    ) AS client_name,
-
-    c.phone,
-    c.email,
-    c.address,
-    c.rfc
+    CASE
+        WHEN s.client_type = 'person' THEN CONCAT_WS(
+            ' ',
+            NULLIF(c.first_name, ''),
+            NULLIF(c.last_name, ''),
+            NULLIF(c.mother_last_name, '')
+        )
+        WHEN s.client_type = 'company' THEN co.business_name
+        ELSE ''
+    END AS client_name,
+    CASE WHEN s.client_type = 'person' THEN c.phone ELSE co.phone END AS phone,
+    CASE WHEN s.client_type = 'person' THEN c.email ELSE co.email END AS email,
+    CASE WHEN s.client_type = 'person' THEN c.address ELSE co.fiscal_address END AS address,
+    CASE WHEN s.client_type = 'person' THEN c.rfc ELSE co.rfc END AS rfc
 
 FROM sales s
 
-LEFT JOIN clients c 
-    ON c.id = s.client_id
+LEFT JOIN clients c
+    ON s.client_type = 'person' AND c.id = s.client_id
+LEFT JOIN companies co
+    ON s.client_type = 'company' AND co.id = s.client_id
 
 WHERE s.id = :id
 ");
@@ -96,6 +102,7 @@ body{
     max-width:950px;
     margin:auto;
     background:#fff;
+    border:1px solid #d9e2ef;
     border-radius:14px;
     padding:40px;
     box-shadow:0 5px 20px rgba(0,0,0,0.12);
@@ -235,7 +242,9 @@ table tbody tr:hover{
 
     .invoice-container{
         box-shadow:none;
-        border:none;
+        border:1px solid #cbd5e1;
+        border-radius:10px;
+        padding:28px;
     }
 
     .actions{
@@ -277,32 +286,36 @@ table tbody tr:hover{
 
         <p>
             <strong>Nombre:</strong>
-            <?php echo htmlspecialchars($sale['client_name']); ?>
+            <?php echo e($sale['client_name'] ?: 'N/A'); ?>
         </p>
 
         <p>
             <strong>RFC:</strong>
-            <?php echo htmlspecialchars($sale['rfc']); ?>
+            <?php echo e($sale['rfc'] ?: 'N/A'); ?>
         </p>
 
         <p>
             <strong>Teléfono:</strong>
-            <?php echo htmlspecialchars($sale['phone']); ?>
+            <?php echo e($sale['phone'] ?: 'N/A'); ?>
         </p>
 
         <p>
             <strong>Email:</strong>
-            <?php echo htmlspecialchars($sale['email']); ?>
+            <?php echo e($sale['email'] ?: 'N/A'); ?>
         </p>
 
         <p>
             <strong>Dirección:</strong>
-            <?php echo htmlspecialchars($sale['address']); ?>
+            <?php echo nl2br(e($sale['address'] ?: 'N/A')); ?>
         </p>
 
         <p>
             <strong>Tipo de Cliente:</strong>
-            <?php echo ucfirst($sale['client_type']); ?>
+            <?php echo $sale['client_type'] === 'company' ? 'Empresa' : 'Persona'; ?>
+        </p>
+        <p>
+            <strong>Método de pago:</strong>
+            <?php echo $sale['payment_method'] === 'digital_transfer' ? 'Transferencia digital' : 'Efectivo'; ?>
         </p>
 
     </div>

@@ -9,14 +9,32 @@ document.addEventListener('DOMContentLoaded', function() {
     const taxAmountSpan  = document.getElementById('tax-amount');
     const totalSpan      = document.getElementById('total');
     const submitBtn      = document.querySelector('#sale-form button[type="submit"]');
+    const paymentSelect  = document.getElementById('payment_method');
+    const saleSummary    = document.getElementById('sale-summary');
+    const paymentBadge   = document.getElementById('payment-badge');
+    const paymentNote    = document.getElementById('payment-summary-note');
+
+    function updatePaymentSummary() {
+        const isTransfer = paymentSelect.value === 'digital_transfer';
+        const hasPaymentMethod = paymentSelect.value === 'cash' || isTransfer;
+        saleSummary.classList.toggle('is-transfer', isTransfer);
+        paymentBadge.textContent = isTransfer
+            ? 'Transferencia digital'
+            : (hasPaymentMethod ? 'Efectivo' : 'Sin método de pago');
+        paymentNote.hidden = !isTransfer;
+    }
+
+    paymentSelect.addEventListener('change', updatePaymentSummary);
+    updatePaymentSummary();
 
     // Si quieres que el catálogo esté lleno desde el inicio:
     fillProductCatalog();
 
     // Cuando cambias el precio, cantidad o impuesto, recalcula todo
-    [priceInput, taxInput, quantityInput].forEach(input => {
+    [priceInput, quantityInput].forEach(input => {
         input.addEventListener('input', updateTotals);
     });
+    taxInput.addEventListener('change', updateTotals);
 
     // Llenar catálogo (ya no filtramos por tipo)
     function fillProductCatalog() {
@@ -47,7 +65,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const quantity = parseInt(quantityInput.value);
         let taxRate = parseFloat(taxInput.value);
 
-        if (isNaN(taxRate) || taxRate < 0) taxRate = 0.00;
+        if (![0, 8, 16].includes(taxRate)) {
+            alert('Selecciona un IVA válido: 0%, 8% o 16%.');
+            return;
+        }
 
         if (!productId || isNaN(quantity) || quantity < 1 || isNaN(productPrice) || productPrice < 0) {
             alert('Completa todos los campos correctamente.');
@@ -104,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateTotals();
         productSelect.value = '';
         priceInput.value = '';
-        taxInput.value = '0.00';
+        taxInput.value = '0';
         quantityInput.value = 1;
         submitBtn.disabled = false;
     });

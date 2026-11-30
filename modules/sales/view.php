@@ -94,6 +94,7 @@ $sale_details = $detailStmt->fetchAll(PDO::FETCH_ASSOC);
             <p><strong>Subtotal:</strong> $<?php echo number_format($sale['subtotal'], 2); ?></p>
             <p><strong>Impuestos:</strong> $<?php echo number_format($sale['tax_amount'], 2); ?></p>
             <p><strong>Total:</strong> $<?php echo number_format($sale['total'], 2); ?></p>
+            <p><strong>Método de pago:</strong> <?php echo $sale['payment_method'] === 'digital_transfer' ? 'Transferencia digital' : 'Efectivo'; ?></p>
           </div>
         </div>
 

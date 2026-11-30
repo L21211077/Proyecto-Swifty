@@ -92,22 +92,39 @@ if (isset($_SESSION['sales_error_message'])) {
             <input type="date" id="sale_date" name="sale_date" class="form-control"
                    value="<?php echo date('Y-m-d'); ?>" required />
           </div>
+          <div class="form-group">
+            <label for="payment_method" class="input-title">Método de pago:</label>
+            <select id="payment_method" name="payment_method" class="form-control" required>
+              <option value="">Seleccionar método de pago</option>
+              <option value="cash">Efectivo</option>
+              <option value="digital_transfer">Transferencia digital</option>
+            </select>
+          </div>
         </div>
         <div class="col-md-6">
-          <div class="summary-card p-3 border rounded">
-            <h4>Resumen de Venta</h4>
+          <div class="summary-card p-3 border rounded" id="sale-summary">
+            <div class="summary-heading">
+              <div>
+                <span class="summary-eyebrow">DETALLE DE LA OPERACIÓN</span>
+                <h4>Resumen de venta</h4>
+              </div>
+              <span class="payment-badge" id="payment-badge">Sin método de pago</span>
+            </div>
             <div class="summary-row">
               <span>Subtotal:</span>
               <span id="subtotal">$<?php echo number_format($totals['subtotal'],2); ?></span>
             </div>
             <div class="summary-row">
-              <span>Impuestos:</span>
+              <span>IVA:</span>
               <span id="tax-amount">$<?php echo number_format($totals['tax_amount'],2); ?></span>
             </div>
             <div class="summary-row total">
-              <span>Total:</span>
+              <span>Total a pagar:</span>
               <span id="total">$<?php echo number_format($totals['total'],2); ?></span>
             </div>
+            <p class="payment-summary-note" id="payment-summary-note" aria-live="polite" hidden>
+              Confirma la transferencia digital con tu cliente para completar el pago.
+            </p>
           </div>
         </div>
       </div>
@@ -127,8 +144,12 @@ if (isset($_SESSION['sales_error_message'])) {
           <input type="number" id="price" class="form-control" min="0" step="0.01" />
         </div>
         <div class="form-group">
-          <label for="tax_rate" class="input-title">Impuesto (%):</label>
-          <input type="number" id="tax_rate" class="form-control" min="0" step="0.01" value="0.00" placeholder="0.00" />
+          <label for="tax_rate" class="input-title">IVA:</label>
+          <select id="tax_rate" class="form-control">
+            <option value="0" selected>0% IVA</option>
+            <option value="8">8% IVA</option>
+            <option value="16">16% IVA</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="quantity" class="input-title">Cantidad:</label>
@@ -147,7 +168,7 @@ if (isset($_SESSION['sales_error_message'])) {
               <th>Producto/Servicio</th>
               <th>Precio Unitario</th>
               <th>Cantidad</th>
-              <th>Impuesto</th>
+              <th>IVA</th>
               <th>Subtotal</th>
               <th>Acciones</th>
             </tr>

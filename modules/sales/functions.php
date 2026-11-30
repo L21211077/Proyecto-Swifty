@@ -17,15 +17,19 @@ function getProducts($conn) {
 }
 
 function calculateSaleTotals($products) {
-    $subtotal = 0;
+    $subtotal = 0.0;
+    $tax_amount = 0.0;
 
     foreach ($products as $product) {
-        $subtotal += $product['quantity'] * $product['price'];
+        $lineSubtotal = round((float) $product['quantity'] * (float) $product['price'], 2);
+        $lineTaxRate = (float) ($product['tax_rate'] ?? 0);
+        $lineTax = round($lineSubtotal * ($lineTaxRate / 100), 2);
+        $subtotal = round($subtotal + $lineSubtotal, 2);
+        $tax_amount = round($tax_amount + $lineTax, 2);
     }
 
-    $tax_percentage = 16; // IVA por defecto 16%
-    $tax_amount = $subtotal * ($tax_percentage / 100);
-    $total = $subtotal + $tax_amount;
+    $tax_percentage = $subtotal > 0 ? round(($tax_amount / $subtotal) * 100, 2) : 0;
+    $total = round($subtotal + $tax_amount, 2);
 
     return [
         'subtotal' => $subtotal,
