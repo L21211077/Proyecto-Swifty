@@ -701,3 +701,139 @@ body :is(.card, .clients-container, .auth-container, .register-container, .priva
 body :is(.card, .clients-container, .auth-container, .register-container, .privacy-container) :is(h1, h2, h3, h4, h5, h6, label, p, small, span) {
     color: inherit;
 }
+
+/* Variaciones sutiles de la paleta configurada */
+html[data-accent="blue"] {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: rgba(37, 99, 235, 0.16);
+    --secondary: #0ea5e9;
+}
+
+html[data-accent="black"] {
+    --primary: #334155;
+    --primary-dark: #1e293b;
+    --primary-light: rgba(148, 163, 184, 0.12);
+    --secondary: #94a3b8;
+}
+
+html[data-accent="blue"] body {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.13), transparent 24rem),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.08), transparent 20rem),
+        linear-gradient(135deg, var(--bg-darker, #020617), var(--bg-dark, #0f172a)) !important;
+}
+
+html[data-accent="black"] body {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(148, 163, 184, 0.08), transparent 24rem),
+        radial-gradient(circle at 88% 18%, rgba(71, 85, 105, 0.06), transparent 20rem),
+        linear-gradient(135deg, #111827, #1e293b) !important;
+}
+
+html[data-accent="blue"] .welcome-banner::after,
+html[data-accent="blue"] .navbar-custom,
+html[data-accent="blue"] .styled-table thead {
+    border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-accent="black"] .welcome-banner::after,
+html[data-accent="black"] .navbar-custom,
+html[data-accent="black"] .styled-table thead {
+    border-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-accent="black"] .welcome-banner,
+html[data-accent="black"] .clients-container,
+html[data-accent="black"] .auth-container,
+html[data-accent="black"] .register-container,
+html[data-accent="black"] .navbar-custom,
+html[data-accent="black"] .styled-table {
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.34);
+}
+
+html[data-accent="black"] .styled-table thead {
+    background: linear-gradient(90deg, #334155, #475569);
+}
+
+html[data-accent="black"] .card-icon-container {
+    background: linear-gradient(145deg, rgba(148, 163, 184, 0.14), rgba(71, 85, 105, 0.08));
+    border-color: rgba(148, 163, 184, 0.16);
+}
+
+html[data-theme="night"] {
+    --text: #f1f5f9;
+    --text-light: #bac4d3;
+    --bg-dark: #080d18;
+    --bg-darker: #020617;
+    --card-bg: #121a29;
+    --card-hover: #202b3d;
+    --border: #3a4658;
+    --border-dark: #3a4658;
+    --border-light: #536175;
+}
+
+html[data-theme="night"] body {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.09), transparent 26rem),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.045), transparent 22rem),
+        linear-gradient(135deg, #020617, #080d18) !important;
+}
+
+html[data-theme="night"][data-accent="black"] body {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(148, 163, 184, 0.055), transparent 26rem),
+        linear-gradient(135deg, #0d1320, #111827) !important;
+}
+
+html[data-theme="night"] :is(.card, .clients-container, .auth-container, .register-container, .privacy-container, .settings-panel, .navbar-custom, .styled-table, .welcome-banner) {
+    background-color: rgba(18, 26, 41, 0.96);
+    border-color: rgba(148, 163, 184, 0.15);
+}
+
+html[data-theme="night"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]) {
+    background-color: #090f1c !important;
+    border-color: #42516a;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc;
+}
+
+html[data-theme="night"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"])::placeholder {
+    color: #aab6c7 !important;
+    -webkit-text-fill-color: #aab6c7;
+}
+
+html[data-theme="night"] .action-card {
+    background: rgba(18, 26, 41, 0.96);
+}
+
+/* Estados visibles de las opciones de apariencia */
+.settings-panel__select {
+    border-width: 1px;
+    background: #0f172a;
+}
+
+.settings-panel__select:hover {
+    border-color: rgba(148, 163, 184, 0.52);
+}
+
+.settings-panel__select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.settings-panel__theme[aria-pressed="true"] {
+    border-color: rgba(148, 163, 184, 0.38);
+    background: linear-gradient(135deg, #111827, #334155);
+    color: #e5e7eb;
+}
+
+html[data-accent="blue"] .settings-panel__theme[aria-pressed="true"] {
+    border-color: rgba(96, 165, 250, 0.28);
+    background: linear-gradient(135deg, #172554, #1e3a5f);
+}
+
+html[data-accent="black"] .settings-panel__theme[aria-pressed="true"] {
+    border-color: rgba(148, 163, 184, 0.32);
+    background: linear-gradient(135deg, #1f2937, #475569);
+}
