@@ -1,40 +1,72 @@
 # Swift Invoice
 
-**Swift Invoice** es una aplicación web para la gestión integral de ventas y facturación, enfocada en la administración eficiente y digital de clientes (personas y empresas), productos y comprobantes fiscales.  
-Funciona en cualquier servidor local o web con PHP y utiliza MySQL para el almacenamiento seguro de la información.
+**Swift Invoice** es una aplicación web para administrar clientes, empresas, productos, ventas y facturas de demostración. Usa PHP y MySQL/MariaDB.
 
----
+> **Importante:** Las facturas generadas por el sistema son de demostración; no son CFDI válidos. El QR y la cadena digital son ficticios, no usan CSD ni e.firma y no validan ante el SAT.
 
-## 🧩 **Características**
+## Contenido
 
-- Administración de clientes: personas físicas y empresas, con información fiscal.
-- Registro y edición de ventas, asignando cliente y productos.
-- Generación de facturas o comprobantes en PDF con diseño profesional.
-- Control y configuración de impuestos por producto o venta.
-- Catálogo de productos y servicios con precios y descripciones.
-- Historial y búsqueda de ventas, clientes y productos.
-- Reportes básicos para consulta y análisis.
-- Enfoque **paperless**: reduce uso de papel y facilita la digitalización de procesos.
-- Estructura modular, fácil de mantener y expandir.
-- Compatible con cualquier entorno PHP/MySQL (XAMPP, WAMP, servidores en la nube).
+- [Módulos y capturas](#módulos-del-sistema-y-capturas)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [API REST](#api-rest)
+- [Demo MariaDB/MongoDB](#demo-de-cambios-incompletos-mariadbmongodb)
+- [Respaldos en MongoDB Atlas](#respaldos-completos-en-mongodb-atlas)
+- [Producción y seguridad](#configuración-de-producción-y-seguridad)
 
----
+## Módulos del sistema y capturas
 
-## ⚙️ **Requisitos**
+Agrega una imagen en `docs/screenshots/` para cada apartado y sustituye su texto de captura pendiente por una imagen Markdown, por ejemplo: `![Inicio](docs/screenshots/inicio.png)`.
 
-- PHP 7.4 o superior
-- MySQL o MariaDB
-- Servidor web (Apache, Nginx, etc.)
+### Inicio
 
----
+Pantalla de bienvenida y navegación principal del sistema.
 
-## 🚀 **Instalación**
+> **Captura pendiente:** `docs/screenshots/inicio.png`
+
+### Clientes
+
+Registro y consulta de personas físicas, con datos de contacto, RFC y régimen fiscal.
+
+> **Captura pendiente:** `docs/screenshots/clientes.png`
+
+### Empresas
+
+Administración de empresas, forma legal (por ejemplo, S.A. de C.V. o S. de R.L. de C.V.) y régimen fiscal.
+
+> **Captura pendiente:** `docs/screenshots/empresas.png`
+
+### Ventas y notas de venta
+
+Creación e impresión de ventas, selección de efectivo o transferencia digital, y tasas de IVA de 0%, 8% o 16%. Los productos y servicios se agregan desde el catálogo durante la venta.
+
+> **Captura pendiente:** `docs/screenshots/ventas-nota.png`
+
+### Facturas
+
+Consulta y descarga en PDF, Excel y XML. Las facturas muestran el tipo de persona, el régimen fiscal y, para empresas, su forma legal. Los folios usan `F` para personas físicas y `M` para personas morales. El PDF incluye el QR y la cadena ficticios de demostración descritos arriba.
+
+> **Captura pendiente:** `docs/screenshots/facturas.png`
+
+## Requisitos
+
+- PHP 8.5 o superior, según la versión de `endroid/qr-code` fijada en `composer.lock`.
+- Composer para instalar las dependencias PHP.
+- MySQL o MariaDB.
+- Servidor web como Apache o Nginx.
+
+## Instalación
 
 1. Clona el repositorio o descarga el proyecto.
-2. Crea una base de datos MySQL. Para desarrollo local, la conexión usa por defecto `localhost:3306`, la base `swift_invoice_db` y el usuario `root` sin contraseña.
-3. Importa `script.sql`; contiene el esquema y los catálogos, no cuentas ni transacciones de ejemplo.
-4. Accede desde tu navegador a la ruta donde instalaste Swift Invoice.
-5. ¡Listo! Comienza a administrar tus ventas y clientes de manera digital.
+2. Desde la raíz del proyecto, instala las dependencias:
+
+   ```sh
+   composer install
+   ```
+
+3. Crea una base de datos MySQL/MariaDB. En desarrollo local, la conexión predeterminada es `localhost:3306`, base `swift_invoice_db`, usuario `root` y contraseña vacía.
+4. Importa `script.sql` para crear el esquema y los catálogos. No contiene cuentas ni transacciones de ejemplo. Si actualizas una base existente, aplica las migraciones pendientes de `database/migrations/`.
+5. Configura el servidor web para apuntar a la carpeta del proyecto y abre Swift Invoice en el navegador.
 
 ## API REST
 
