@@ -63,6 +63,8 @@ Consulta y descarga en PDF, Excel y XML. Las facturas muestran el tipo de person
 
 <img width="3376" height="1304" alt="Registros Facturas" src="https://github.com/user-attachments/assets/de9153ec-bec3-4b1a-803c-b4035c58094a" />
 
+<img width="1608" height="1130" alt="Descarga Facturas" src="https://github.com/user-attachments/assets/fc2ae12f-7d8d-4de4-be94-530a4ec53b70" />
+
 
 ## Requisitos
 
