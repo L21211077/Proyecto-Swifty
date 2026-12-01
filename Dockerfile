@@ -11,7 +11,7 @@ RUN apt-get update \
         $PHPIZE_DEPS \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" gd mbstring pdo_mysql zip \
-    && pecl install mongodb-2.5.1 \
+    && pecl install mongodb-2.5.9 \
     && docker-php-ext-enable mongodb \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
