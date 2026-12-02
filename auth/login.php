@@ -83,7 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if (registrationEnabled()): ?>
                 <a href="register.php">Registrarse</a>
             <?php endif; ?>
-            <a href="reset_password.php">¿Olvidaste tu contraseña?</a>
         </div>
     </div>
 </body>

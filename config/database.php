@@ -65,8 +65,8 @@ class Database {
         ];
 
         if ($settings['ssl_ca'] !== null) {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = $settings['ssl_ca'];
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            $options[Pdo\Mysql::ATTR_SSL_CA] = $settings['ssl_ca'];
+            $options[Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
 
         $this->conn = new PDO($dsn, $settings['username'], $settings['password'], $options);
