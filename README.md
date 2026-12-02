@@ -14,39 +14,57 @@
 - [Respaldos en MongoDB Atlas](#respaldos-completos-en-mongodb-atlas)
 - [Producción y seguridad](#configuración-de-producción-y-seguridad)
 
-## Módulos del sistema y capturas
-
-Agrega una imagen en `docs/screenshots/` para cada apartado y sustituye su texto de captura pendiente por una imagen Markdown, por ejemplo: `![Inicio](docs/screenshots/inicio.png)`.
 
 ### Inicio
 
 Pantalla de bienvenida y navegación principal del sistema.
 
-> **Captura pendiente:** `docs/screenshots/inicio.png`
+<img width="3376" height="1304" alt="Inicio" src="https://github.com/user-attachments/assets/a2c55f02-9dbc-40cb-85d9-1bb16cef06d3" />
+
 
 ### Clientes
 
 Registro y consulta de personas físicas, con datos de contacto, RFC y régimen fiscal.
 
-> **Captura pendiente:** `docs/screenshots/clientes.png`
+<img width="3376" height="1304" alt="Clientes" src="https://github.com/user-attachments/assets/da05cf9c-0470-43c1-91de-987ad330a48e" />
+
+<img width="3376" height="1304" alt="Nuevo Cliente" src="https://github.com/user-attachments/assets/6286fa18-d768-4289-91c1-a1dc7a32b393" />
+
 
 ### Empresas
 
 Administración de empresas, forma legal (por ejemplo, S.A. de C.V. o S. de R.L. de C.V.) y régimen fiscal.
 
-> **Captura pendiente:** `docs/screenshots/empresas.png`
+<img width="3366" height="1304" alt="Empresas" src="https://github.com/user-attachments/assets/6c6c2148-0116-46c2-97ab-9fbe6403e3f3" />
+
+<img width="3388" height="1300" alt="Empresas Registradas" src="https://github.com/user-attachments/assets/62cc9bf9-9c13-4ad3-ae40-fb9b5d266187" />
+
+<img width="3306" height="1300" alt="Agregar Empresa" src="https://github.com/user-attachments/assets/6f661002-431a-4496-8c6c-df7e9f2c0f04" />
+
+
 
 ### Ventas y notas de venta
 
 Creación e impresión de ventas, selección de efectivo o transferencia digital, y tasas de IVA de 0%, 8% o 16%. Los productos y servicios se agregan desde el catálogo durante la venta.
 
-> **Captura pendiente:** `docs/screenshots/ventas-nota.png`
+<img width="3324" height="1302" alt="Ventas" src="https://github.com/user-attachments/assets/0c47baf5-f180-4ca2-a4bb-c73dbb0a81f1" />
+
+<img width="3393" height="1302" alt="Ventas realizadas" src="https://github.com/user-attachments/assets/c75535d8-1752-4a88-9bde-1efd00ae163b" />
+
+<img width="3360" height="1302" alt="Nueva Venta" src="https://github.com/user-attachments/assets/67d70da3-e744-4ef9-af99-62c2ac71d6be" />
+
+
 
 ### Facturas
 
 Consulta y descarga en PDF, Excel y XML. Las facturas muestran el tipo de persona, el régimen fiscal y, para empresas, su forma legal. Los folios usan `F` para personas físicas y `M` para personas morales. El PDF incluye el QR y la cadena ficticios de demostración descritos arriba.
 
-> **Captura pendiente:** `docs/screenshots/facturas.png`
+<img width="3374" height="1304" alt="Facturas" src="https://github.com/user-attachments/assets/6718ded3-ab04-45e9-9d20-0b99c82115d5" />
+
+<img width="3376" height="1304" alt="Registros Facturas" src="https://github.com/user-attachments/assets/de9153ec-bec3-4b1a-803c-b4035c58094a" />
+
+<img width="1608" height="1130" alt="Descarga Facturas" src="https://github.com/user-attachments/assets/fc2ae12f-7d8d-4de4-be94-530a4ec53b70" />
+
 
 ## Requisitos
 
