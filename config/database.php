@@ -3,13 +3,19 @@ class Database {
     private $conn;
 
     public function getConnectionSettings() {
-        $environment = strtolower(getenv('APP_ENV') ?: 'development');
-        $host = getenv('DB_HOST') ?: 'localhost';
-        $port = getenv('DB_PORT') ?: '3306';
-        $database = getenv('DB_NAME') ?: 'swift_invoice_db';
+        $environment = strtolower(trim(getenv('APP_ENV') ?: 'development'));
+        $host = trim(getenv('DB_HOST') ?: 'localhost');
+        $port = trim(getenv('DB_PORT') ?: '3306');
+        $database = trim(getenv('DB_NAME') ?: 'swift_invoice_db');
         $username = getenv('DB_USER');
         $password = getenv('DB_PASSWORD');
         $sslCa = getenv('DB_SSL_CA');
+        if ($username !== false) {
+            $username = trim($username);
+        }
+        if ($sslCa !== false) {
+            $sslCa = trim($sslCa);
+        }
 
         if ($username === false || $username === '') {
             if ($environment === 'production') {

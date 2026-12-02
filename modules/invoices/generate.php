@@ -289,7 +289,7 @@ if ($format === 'pdf') {
     $pdf->Line(10, $pdf->GetY(), 200, $pdf->GetY());
     $pdf->SetFont('Arial','I',10); // Footer pequeño, cambia a 12 si lo prefieres
     $pdf->SetTextColor(160,160,160);
-    $pdf->Cell(0,9,utf8_decode('Gracias por su preferencia. Generado con Swift Invoice.'),0,1,'C');
+    $pdf->Cell(0,9,'Gracias por su preferencia. Generado con Swift Invoice.',0,1,'C');
 
     $pdf->Output('D', 'factura_'.$invoice['invoice_number'].'.pdf');
     exit;
