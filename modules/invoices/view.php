@@ -3,12 +3,12 @@ require_once '../../config/setup.php';
 requireAuth();
 require_once __DIR__ . '/simulation.php';
 
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+$invoiceId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if (!$invoiceId || $invoiceId < 1) {
     redirect('/swift_invoice/modules/invoices/');
 }
 
 $page_title = "Detalles de Factura - Swift Invoice";
-require_once '../../includes/header.php';
 
 $db = new Database();
 $conn = $db->connect();
@@ -24,13 +24,11 @@ $stmt = $conn->prepare("
     WHERE i.id = :id
     LIMIT 1
 ");
-$stmt->bindParam(':id', $_GET['id']);
-$stmt->execute();
-
-if ($stmt->rowCount() === 0) {
+$stmt->execute([':id' => $invoiceId]);
+$invoice = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$invoice) {
     redirect('/swift_invoice/modules/invoices/');
 }
-$invoice = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // 2. Obtener el cliente o empresa receptor
 $receptor = [];
@@ -72,6 +70,7 @@ $sale_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $simulationQrData = base64_encode(
     generateInvoiceSimulationQrPng($invoice['invoice_number'], $invoice['simulation_chain'])
 );
+require_once '../../includes/header.php';
 ?>
 
 <div class="card">

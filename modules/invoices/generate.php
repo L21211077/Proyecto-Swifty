@@ -78,9 +78,12 @@ $detalles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // === PDF ===
 if ($format === 'pdf') {
-    $fpdfPath = '../../vendor/setasign/fpdf/fpdf.php';
-    if (file_exists($fpdfPath)) require_once $fpdfPath;
-    else die('FPDF NO ESTA INSTALADO CORRECTAMENTE');
+    $fpdfPath = __DIR__ . '/../../vendor/setasign/fpdf/fpdf.php';
+    if (is_file($fpdfPath)) {
+        require_once $fpdfPath;
+    } else {
+        throw new RuntimeException('FPDF no está instalado correctamente.');
+    }
 
     $pdf = new FPDF();
     $pdf->AddPage();
