@@ -75,8 +75,9 @@ function createMySqlDump(array $settings): string
             $settings['database']
         ];
 
+        $nullDevice = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
         $process = proc_open($command, [
-            0 => ['file', 'NUL', 'r'],
+            0 => ['file', $nullDevice, 'r'],
             1 => ['file', $dumpPath, 'wb'],
             2 => ['file', $errorPath, 'wb']
         ], $pipes);
@@ -122,7 +123,8 @@ try {
         }
 
         $bucketName = getenv('MONGODB_BACKUP_BUCKET') ?: 'database_backups';
-        $bucket = getMongoDatabase()->selectGridFSBucket(['bucketName' => $bucketName]);
+        $mongoDatabase = getMongoDatabase();
+        $bucket = $mongoDatabase->selectGridFSBucket(['bucketName' => $bucketName]);
         $filename = $settings['database'] . '_' . gmdate('Ymd_His') . '.sql';
         $fileId = $bucket->uploadFromStream($filename, $dumpStream, [
             'metadata' => [
@@ -132,10 +134,17 @@ try {
                 'created_at' => new MongoDB\BSON\UTCDateTime()
             ]
         ]);
+        $backupCount = $mongoDatabase
+            ->selectCollection($bucketName . '.files')
+            ->countDocuments([
+                'metadata.backup_format' => 'mysqldump',
+                'metadata.source_database' => $settings['database']
+            ]);
 
         fclose($dumpStream);
         echo 'Respaldo completo guardado en MongoDB GridFS. Archivo: '
             . $filename . '; ID: ' . (string) $fileId . PHP_EOL;
+        echo 'Total de respaldos de ' . $settings['database'] . ': ' . $backupCount . PHP_EOL;
     } finally {
         if (isset($dumpStream) && is_resource($dumpStream)) {
             fclose($dumpStream);
