@@ -35,10 +35,34 @@ if ($tipo === 'fecha') {
 try {
     $db = new Database();
     $conn = $db->connect();
-    $stmt = $conn->prepare("CALL sp_buscar_facturas(?, ?)");
-    $stmt->execute([$tipo, $valor]);
+
+    $where = $tipo === 'folio'
+        ? 'i.invoice_number LIKE :value'
+        : 'DATE(i.invoice_date) = :value';
+    $stmt = $conn->prepare("
+        SELECT
+            i.id,
+            i.invoice_number,
+            i.invoice_date,
+            i.created_at,
+            s.total,
+            s.client_type,
+            CASE
+                WHEN s.client_type = 'person' THEN CONCAT(c.last_name, ' ', c.first_name)
+                WHEN s.client_type = 'company' THEN co.business_name
+                ELSE 'Desconocido'
+            END AS client_name
+        FROM invoices i
+        JOIN sales s ON i.sale_id = s.id
+        LEFT JOIN clients c ON s.client_type = 'person' AND s.client_id = c.id
+        LEFT JOIN companies co ON s.client_type = 'company' AND s.client_id = co.id
+        WHERE {$where}
+        ORDER BY i.invoice_date DESC
+    ");
+    $stmt->execute([
+        ':value' => $tipo === 'folio' ? '%' . $valor . '%' : $valor
+    ]);
     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $stmt->closeCursor();
     echo json_encode($results, JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (PDOException $e) {
     error_log('Invoice search failed: ' . $e->getMessage());

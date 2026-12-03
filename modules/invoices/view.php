@@ -73,7 +73,7 @@ $simulationQrData = base64_encode(
 require_once '../../includes/header.php';
 ?>
 
-<div class="card">
+<div class="card invoice-detail-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="card-title">Factura #<?= htmlspecialchars($invoice['invoice_number']); ?></h2>
     </div>
@@ -96,9 +96,9 @@ require_once '../../includes/header.php';
             <div class="row mb-4">
                 <div class="col-md-6">
                     <h4>Emisor</h4>
-                    <p><strong><?= htmlspecialchars($invoice['company_name']); ?></strong></p>
-                    <p><strong>RFC:</strong> <?= htmlspecialchars($invoice['company_rfc']); ?></p>
-                    <p><?= nl2br(htmlspecialchars($invoice['company_address'])); ?></p>
+                    <p><strong><?= htmlspecialchars($invoice['company_name'] ?? 'Emisor no registrado', ENT_QUOTES, 'UTF-8'); ?></strong></p>
+                    <p><strong>RFC:</strong> <?= htmlspecialchars($invoice['company_rfc'] ?? 'No registrado', ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p><?= nl2br(htmlspecialchars($invoice['company_address'] ?? 'No registrada', ENT_QUOTES, 'UTF-8')); ?></p>
                 </div>
                 <div class="col-md-6">
                     <h4>Receptor</h4>
@@ -112,7 +112,8 @@ require_once '../../includes/header.php';
             <!-- Detalles -->
             <div>
                 <h4>Conceptos</h4>
-                <table class="table table-bordered">
+                <div class="table-responsive invoice-detail-table-wrapper">
+                <table class="table table-bordered invoice-detail-table">
                     <thead>
                         <tr>
                             <th>Cantidad</th>
@@ -148,6 +149,7 @@ require_once '../../includes/header.php';
                         </tr>
                     </tfoot>
                 </table>
+                </div>
             </div>
             <!-- Notas y datos de prueba -->
             <div class="mt-4 row">
