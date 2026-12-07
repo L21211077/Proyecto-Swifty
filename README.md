@@ -182,7 +182,7 @@ El dump contiene la estructura, datos y rutinas de esa base; no incluye usuarios
 
 ## Configuración de producción y seguridad
 
-- Configura `APP_ENV=production`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en el entorno de Apache/PHP. En producción, la aplicación no acepta las credenciales locales predeterminadas.
+- Configura `APP_ENV=production`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `DB_SSL_CA` en el entorno de Apache/PHP. `DB_SSL_CA` debe señalar un certificado o bundle CA legible para verificar TLS con MySQL. En producción, la aplicación no acepta las credenciales locales predeterminadas.
 - Usa un usuario MySQL dedicado con los permisos mínimos necesarios; no uses `root`.
 - Publica el sitio solo por HTTPS. Configura PHP para `display_errors=Off` y `log_errors=On`, y protege los archivos de log.
 - Las cookies de sesión usan `HttpOnly` y `SameSite=Lax`; se marcan `Secure` y se envía HSTS cuando PHP detecta una conexión HTTPS.
@@ -191,6 +191,6 @@ El dump contiene la estructura, datos y rutinas de esa base; no incluye usuarios
 - El límite de intentos de inicio de sesión usa la tabla `auth_login_attempts`. En instalaciones existentes ejecuta una vez [`20261104_auth_login_attempts.sql`](./database/migrations/20261104_auth_login_attempts.sql); las instalaciones nuevas la crean al importar `script.sql`.
 - Los archivos `.htaccess` protegen rutas y archivos en Apache. Si se usa Nginx u otro servidor, aplica reglas equivalentes y habilita el enrutamiento de `/api/v1`.
 - Los usuarios autenticados comparten los mismos permisos; el esquema actual no implementa roles. Antes de ofrecer acceso a varios perfiles, agrega autorización por rol y propiedad de datos.
-- El volcado ya no incluye registros de usuarios, clientes o transacciones, pero borrar esos registros del archivo actual no los elimina de commits anteriores. Si el repositorio estuvo compartido, limpia el historial de forma coordinada y gestiona las credenciales/datos expuestos.
+- Revisa y anonimiza `script.sql` antes de importarlo en producción: puede contener registros de usuarios, clientes y transacciones. Eliminar datos del archivo actual no los quita de commits anteriores; si el repositorio estuvo compartido, rota las credenciales expuestas y limpia el historial de forma coordinada.
 
 Estas medidas reducen riesgos comunes, pero no permiten garantizar que una aplicación sea “inhackeable”. Mantén PHP, dependencias y servidor actualizados, y realiza pruebas de seguridad antes de publicar el sistema.

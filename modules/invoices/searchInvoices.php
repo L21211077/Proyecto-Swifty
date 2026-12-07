@@ -35,7 +35,11 @@ if ($tipo === 'fecha' && $valor !== '') {
 try {
     $db = new Database();
     $conn = $db->connect();
-    $sql = "
+
+    $where = $tipo === 'folio'
+        ? 'i.invoice_number LIKE :value'
+        : 'DATE(i.invoice_date) = :value';
+    $stmt = $conn->prepare("
         SELECT
             i.id,
             i.invoice_number,
@@ -52,23 +56,13 @@ try {
         JOIN sales s ON i.sale_id = s.id
         LEFT JOIN clients c ON s.client_type = 'person' AND s.client_id = c.id
         LEFT JOIN companies co ON s.client_type = 'company' AND s.client_id = co.id
-    ";
-
-    if ($valor !== '') {
-        $sql .= $tipo === 'folio'
-            ? " WHERE i.invoice_number LIKE :value"
-            : " WHERE i.invoice_date = :value";
-    }
-
-    $sql .= " ORDER BY i.invoice_date DESC";
-    $stmt = $conn->prepare($sql);
-    if ($valor !== '') {
-        $searchValue = $tipo === 'folio' ? '%' . $valor . '%' : $valor;
-        $stmt->bindValue(':value', $searchValue);
-    }
-    $stmt->execute();
+        WHERE {$where}
+        ORDER BY i.invoice_date DESC
+    ");
+    $stmt->execute([
+        ':value' => $tipo === 'folio' ? '%' . $valor . '%' : $valor
+    ]);
     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $stmt->closeCursor();
     echo json_encode($results, JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (PDOException $e) {
     error_log('Invoice search failed: ' . $e->getMessage());

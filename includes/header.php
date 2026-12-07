@@ -14,6 +14,9 @@
     <?php if (basename($_SERVER['PHP_SELF']) == 'index.php'): ?>
     <link rel="stylesheet" href="/swift_invoice/assets/css/dashboard.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/dashboard.css'); ?>">
     <?php endif; ?>
+    <?php if (($page_title ?? '') === 'Detalles de Factura - Swift Invoice'): ?>
+    <link rel="stylesheet" href="/swift_invoice/assets/css/invoice-view.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/invoice-view.css'); ?>">
+    <?php endif; ?>
 
     <!-- Bootstrap CSS desde CDN (útil para componentes y grid responsivo) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">

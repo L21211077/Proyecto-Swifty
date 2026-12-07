@@ -3,12 +3,12 @@ require_once '../../config/setup.php';
 requireAuth();
 require_once __DIR__ . '/simulation.php';
 
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+$invoiceId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if (!$invoiceId || $invoiceId < 1) {
     redirect('/swift_invoice/modules/invoices/');
 }
 
 $page_title = "Detalles de Factura - Swift Invoice";
-require_once '../../includes/header.php';
 
 $db = new Database();
 $conn = $db->connect();
@@ -24,13 +24,11 @@ $stmt = $conn->prepare("
     WHERE i.id = :id
     LIMIT 1
 ");
-$stmt->bindParam(':id', $_GET['id']);
-$stmt->execute();
-
-if ($stmt->rowCount() === 0) {
+$stmt->execute([':id' => $invoiceId]);
+$invoice = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$invoice) {
     redirect('/swift_invoice/modules/invoices/');
 }
-$invoice = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // 2. Obtener el cliente o empresa receptor
 $receptor = [];
@@ -72,9 +70,10 @@ $sale_details = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $simulationQrData = base64_encode(
     generateInvoiceSimulationQrPng($invoice['invoice_number'], $invoice['simulation_chain'])
 );
+require_once '../../includes/header.php';
 ?>
 
-<div class="card">
+<div class="card invoice-detail-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="card-title">Factura #<?= htmlspecialchars($invoice['invoice_number']); ?></h2>
     </div>
@@ -97,9 +96,9 @@ $simulationQrData = base64_encode(
             <div class="row mb-4">
                 <div class="col-md-6">
                     <h4>Emisor</h4>
-                    <p><strong><?= htmlspecialchars($invoice['company_name']); ?></strong></p>
-                    <p><strong>RFC:</strong> <?= htmlspecialchars($invoice['company_rfc']); ?></p>
-                    <p><?= nl2br(htmlspecialchars($invoice['company_address'])); ?></p>
+                    <p><strong><?= htmlspecialchars($invoice['company_name'] ?? 'Emisor no registrado', ENT_QUOTES, 'UTF-8'); ?></strong></p>
+                    <p><strong>RFC:</strong> <?= htmlspecialchars($invoice['company_rfc'] ?? 'No registrado', ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p><?= nl2br(htmlspecialchars($invoice['company_address'] ?? 'No registrada', ENT_QUOTES, 'UTF-8')); ?></p>
                 </div>
                 <div class="col-md-6">
                     <h4>Receptor</h4>
@@ -113,7 +112,8 @@ $simulationQrData = base64_encode(
             <!-- Detalles -->
             <div>
                 <h4>Conceptos</h4>
-                <table class="table table-bordered">
+                <div class="table-responsive invoice-detail-table-wrapper">
+                <table class="table table-bordered invoice-detail-table">
                     <thead>
                         <tr>
                             <th>Cantidad</th>
@@ -149,6 +149,7 @@ $simulationQrData = base64_encode(
                         </tr>
                     </tfoot>
                 </table>
+                </div>
             </div>
             <!-- Notas y datos de prueba -->
             <div class="mt-4 row">

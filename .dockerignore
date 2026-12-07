@@ -1,0 +1,10 @@
+.git/
+.vs/
+Proyecto-Swifty
+.env
+.env.*
+!.env.example
+vendor/
+script.sql
+composer.phar
+.DS_Store

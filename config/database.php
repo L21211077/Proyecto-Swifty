@@ -3,12 +3,19 @@ class Database {
     private $conn;
 
     public function getConnectionSettings() {
-        $environment = strtolower(getenv('APP_ENV') ?: 'development');
-        $host = getenv('DB_HOST') ?: 'localhost';
-        $port = getenv('DB_PORT') ?: '3306';
-        $database = getenv('DB_NAME') ?: 'swift_invoice_db';
+        $environment = strtolower(trim(getenv('APP_ENV') ?: 'development'));
+        $host = trim(getenv('DB_HOST') ?: 'localhost');
+        $port = trim(getenv('DB_PORT') ?: '3306');
+        $database = trim(getenv('DB_NAME') ?: 'swift_invoice_db');
         $username = getenv('DB_USER');
         $password = getenv('DB_PASSWORD');
+        $sslCa = getenv('DB_SSL_CA');
+        if ($username !== false) {
+            $username = trim($username);
+        }
+        if ($sslCa !== false) {
+            $sslCa = trim($sslCa);
+        }
 
         if ($username === false || $username === '') {
             if ($environment === 'production') {
@@ -24,12 +31,22 @@ class Database {
             $password = '';
         }
 
+        if ($sslCa === false || $sslCa === '') {
+            if ($environment === 'production') {
+                throw new RuntimeException('DB_SSL_CA debe configurarse en producción.');
+            }
+            $sslCa = null;
+        } elseif (!is_file($sslCa) || !is_readable($sslCa)) {
+            throw new RuntimeException('DB_SSL_CA debe apuntar a un certificado CA legible.');
+        }
+
         return [
             'host' => $host,
             'port' => $port,
             'database' => $database,
             'username' => $username,
-            'password' => $password
+            'password' => $password,
+            'ssl_ca' => $sslCa
         ];
     }
 
@@ -46,12 +63,19 @@ class Database {
             $settings['database']
         );
 
-        $this->conn = new PDO($dsn, $settings['username'], $settings['password'], [
+        $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
             PDO::ATTR_STRINGIFY_FETCHES => false
-        ]);
+        ];
+
+        if ($settings['ssl_ca'] !== null) {
+            $options[Pdo\Mysql::ATTR_SSL_CA] = $settings['ssl_ca'];
+            $options[Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+
+        $this->conn = new PDO($dsn, $settings['username'], $settings['password'], $options);
 
         return $this->conn;
     }

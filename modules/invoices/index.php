@@ -96,7 +96,7 @@ $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
     <div class="container mt-5">
-        <div class="row mb-4">
+        <div class="row mb-4 invoice-search-controls">
 
     <div class="col-md-3">
         <select id="tipoBusqueda" class="form-select">
@@ -153,6 +153,7 @@ $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <td><?= htmlspecialchars($invoice['invoice_date']) ?></td>
                             <td>$<?= number_format($invoice['total'], 2) ?></td>
                             <td>
+                                <div class="invoice-actions">
                                 <a href="generate.php?id=<?= $invoice['id'] ?>&format=pdf&download=1" class="btn btn-sm btn-danger" title="Descargar PDF">
                                     <i class="fa-solid fa-file-pdf"></i> PDF
                                 </a>
@@ -162,6 +163,7 @@ $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <a href="generate.php?id=<?= $invoice['id'] ?>&format=xml&download=1" class="btn btn-sm btn-primary" title="Descargar XML">
                                     <i class="fa-solid fa-file-code"></i> XML
                                 </a>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -216,6 +218,7 @@ $(document).ready(function () {
             url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
         }
     });
+    const initialInvoiceRows = table.rows().data().toArray();
 
     // Cambiar tipo de búsqueda
     $('#tipoBusqueda').on('change', function () {
@@ -276,6 +279,11 @@ $(document).ready(function () {
             valor = $('#buscarFecha').val();
         }
 
+        if (!valor.trim()) {
+            table.clear().rows.add(initialInvoiceRows).draw();
+            return;
+        }
+
         $.ajax({
 
             url: 'searchInvoices.php',
@@ -291,7 +299,10 @@ $(document).ready(function () {
 
             success: function(response) {
 
-                console.log(response);
+                if (!Array.isArray(response)) {
+                    console.error('Respuesta no válida al buscar facturas.');
+                    return;
+                }
 
                 table.clear();
 
@@ -308,6 +319,7 @@ $(document).ready(function () {
                         '$' + parseFloat(invoice.total).toFixed(2),
 
                         `
+                        <div class="invoice-actions">
                         <a href="generate.php?id=${invoice.id}&format=pdf&download=1" class="btn btn-sm btn-danger">
                             PDF
                         </a>
@@ -319,6 +331,7 @@ $(document).ready(function () {
                         <a href="generate.php?id=${invoice.id}&format=xml&download=1" class="btn btn-sm btn-primary">
                             XML
                         </a>
+                        </div>
                         `
                     ]);
                 });
