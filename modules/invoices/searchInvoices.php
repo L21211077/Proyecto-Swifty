@@ -18,12 +18,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $tipo = $_GET['tipo'] ?? '';
 $valor = $_GET['valor'] ?? '';
 if (!is_string($tipo) || !in_array($tipo, ['folio', 'fecha'], true) ||
-    !is_string($valor) || $valor === '' || strlen($valor) > 100) {
+    !is_string($valor) || strlen($valor) > 100) {
     http_response_code(422);
     echo json_encode(['error' => ['message' => 'Parámetros de búsqueda no válidos.']]);
     exit;
 }
-if ($tipo === 'fecha') {
+if ($tipo === 'fecha' && $valor !== '') {
     $date = DateTime::createFromFormat('!Y-m-d', $valor);
     if (!$date || $date->format('Y-m-d') !== $valor) {
         http_response_code(422);
